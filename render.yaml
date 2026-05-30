@@ -1,0 +1,16 @@
+# W32949 云端部署配置
+# 部署到 Render.com（免费额度）
+
+services:
+  - type: web
+    name: w32949
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        sync: false  # 在 Render Dashboard 手动设置
+      - key: SUPABASE_KEY
+        sync: false  # 在 Render Dashboard 手动设置
