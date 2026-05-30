@@ -513,6 +513,98 @@ body {
 .login-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(112,176,112,0.35); }
 .login-btn:active { transform: translateY(0); }
 .login-error { font-size: 0.75rem; color: var(--danger-deep); margin-top: 10px; min-height: 18px; }
+/* ========== 时间轴计划表 ========== */
+.dashboard-layout {
+  display: flex; gap: 16px; align-items: flex-start;
+}
+.time-planner {
+  width: 340px; min-width: 340px; background: var(--bg-card);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow-y: auto; max-height: calc(100vh - 180px);
+  position: relative; border: 1.5px solid var(--border-light);
+}
+.tp-header {
+  position: sticky; top: 0; z-index: 5;
+  background: linear-gradient(135deg, var(--morandi-green), var(--morandi-blue));
+  color: #fff; padding: 10px 14px; font-weight: 700; font-size: 0.88rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.tp-unscheduled {
+  padding: 8px; border-bottom: 2px dashed var(--border);
+  min-height: 60px;
+}
+.tp-unscheduled-label {
+  font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600;
+}
+.tp-time-grid { position: relative; }
+.tp-row {
+  display: flex; align-items: center; height: 30px;
+  border-bottom: 1px solid var(--border-light); position: relative;
+}
+.tp-row.whole-hour { border-bottom: 2px solid var(--border); }
+.tp-ruler {
+  width: 56px; min-width: 56px; text-align: right; padding-right: 8px;
+  font-size: 0.68rem; color: var(--text-muted); font-weight: 500;
+  line-height: 30px; user-select: none;
+}
+.tp-row.whole-hour .tp-ruler {
+  color: var(--text-primary); font-weight: 700; font-size: 0.72rem;
+}
+.tp-slot {
+  flex: 1; height: 100%; position: relative;
+  transition: background 0.15s;
+}
+.tp-slot.drag-over {
+  background: var(--morandi-green-p);
+}
+.tp-slot-assigned {
+  position: absolute; top: 1px; left: 2px; right: 2px;
+  font-size: 0.6rem; color: var(--text-muted);
+  pointer-events: none; z-index: 1;
+}
+.tp-capsule {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 9px; border-radius: 50px; font-size: 0.72rem;
+  font-weight: 600; cursor: grab; margin: 2px 3px;
+  border: 1.5px solid transparent;
+  transition: transform 0.12s, box-shadow 0.12s;
+  max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  user-select: none; -webkit-user-select: none;
+}
+.tp-capsule:active { cursor: grabbing; }
+.tp-capsule:hover {
+  transform: scale(1.04); box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+.tp-capsule.q1-capsule {
+  background: var(--morandi-pink-p); color: var(--danger-deep);
+  border-color: var(--morandi-pink);
+}
+.tp-capsule.q2-capsule {
+  background: var(--morandi-blue-p); color: #4A6A7A;
+  border-color: var(--morandi-blue);
+}
+.tp-capsule.q3-capsule {
+  background: var(--morandi-earth-p); color: #7A6040;
+  border-color: var(--morandi-earth);
+}
+.tp-capsule.q4-capsule {
+  background: var(--morandi-purple-p); color: #6A5A7A;
+  border-color: var(--morandi-purple);
+}
+.tp-capsule.dragging { opacity: 0.4; }
+.tp-scheduled-tag {
+  font-size: 0.58rem; background: rgba(0,0,0,0.08); padding: 1px 5px;
+  border-radius: 50px; margin-left: 2px;
+}
+.tp-empty-hint {
+  font-size: 0.7rem; color: var(--text-muted);
+  text-align: center; padding: 16px 8px; font-style: italic;
+}
+@media (max-width: 900px) {
+  .dashboard-layout { flex-direction: column; }
+  .time-planner { width: 100%; min-width: unset; max-height: 400px; }
+}
 </style>
 </head>
 <body>
@@ -571,7 +663,17 @@ body {
 
 <div class="main-content app-hidden">
   <div class="view active" id="view-dashboard">
-    <div class="quadrant-grid" id="quadrantGrid"></div>
+    <div class="dashboard-layout">
+      <div class="time-planner" id="timePlanner">
+        <div class="tp-header">⏰ 今日时间轴</div>
+        <div class="tp-unscheduled" id="tpUnscheduled">
+          <div class="tp-unscheduled-label">📋 待安排</div>
+          <div id="tpUnscheduledTasks"><span class="tp-empty-hint">无待安排任务</span></div>
+        </div>
+        <div class="tp-time-grid" id="tpTimeGrid"></div>
+      </div>
+      <div class="quadrant-grid" id="quadrantGrid" style="flex:1;"></div>
+    </div>
   </div>
   <div class="view" id="view-todo">
     <div class="todo-container" id="todoContainer"></div>
@@ -971,6 +1073,13 @@ function saveTask() {
   var radios2 = document.querySelectorAll('input[name="quadrant"]');
   for (var i = 0; i < radios2.length; i++) { if (radios2[i].checked) { quadrant = radios2[i].value; break; } }
   if (!createdAt) createdAt = new Date().toISOString();
+  // Preserve scheduledTime when editing
+  var schedTime = '';
+  if (editingTaskId) {
+    for (var i2 = 0; i2 < appData.tasks.length; i2++) {
+      if (appData.tasks[i2].id === editingTaskId) { schedTime = appData.tasks[i2].scheduledTime || ''; break; }
+    }
+  }
   var taskObj = {
     id: editingTaskId || generateId(),
     customerName: customerName,
@@ -986,6 +1095,7 @@ function saveTask() {
       why: document.getElementById('w5_why').value.trim()
     },
     tags: selectedTags.slice(),
+    scheduledTime: schedTime,
     completed: !!completedAt
   };
   if (editingTaskId) {
@@ -1036,6 +1146,8 @@ function deleteTask(taskId) {
 
 // ========== RENDER DASHBOARD ==========
 function renderDashboard() {
+  // Render time planner first
+  renderTimePlanner();
   var grid = document.getElementById('quadrantGrid');
   var today = new Date();
   today.setHours(0,0,0,0);
@@ -1108,6 +1220,121 @@ function renderDashboard() {
       for (var di = 0; di < doneTasks.length; di++) {
         cbody.appendChild(createTaskCard(doneTasks[di], true));
       }
+    }
+  }
+  // renderDashboard also calls renderTimePlanner above
+}
+
+// ========== RENDER TIME PLANNER (timeline + drag/drop) ==========
+function renderTimePlanner() {
+  var grid = document.getElementById('tpTimeGrid');
+  var unschedDiv = document.getElementById('tpUnscheduledTasks');
+  if (!grid || !unschedDiv) return;
+  var todayStr = new Date().toISOString().slice(0, 10);
+
+  // Today's incomplete tasks
+  var todayTasks = appData.tasks.filter(function(t) {
+    if (t.completed) return false;
+    return t.deadline && t.deadline.indexOf(todayStr) === 0;
+  });
+
+  // Map by scheduledTime
+  var byTime = {};
+  for (var i = 0; i < todayTasks.length; i++) {
+    var st = todayTasks[i].scheduledTime;
+    if (st) {
+      if (!byTime[st]) byTime[st] = [];
+      byTime[st].push(todayTasks[i]);
+    }
+  }
+
+  // Render 48 time slots (0-23.5)
+  grid.innerHTML = '';
+  for (var h = 0; h < 24; h++) {
+    for (var m = 0; m <= 30; m += 30) {
+      var timeKey = m === 30 ? (h + '.5') : (h.toString());
+      var isHour = m === 0;
+      var timeLabel = (h < 10 ? '0' : '') + h + ':' + (m === 30 ? '30' : '00');
+
+      var row = document.createElement('div');
+      row.className = 'tp-row' + (isHour ? ' whole-hour' : '');
+
+      var ruler = document.createElement('div');
+      ruler.className = 'tp-ruler';
+      ruler.textContent = isHour ? timeLabel : '';
+
+      var slot = document.createElement('div');
+      slot.className = 'tp-slot';
+      slot.setAttribute('data-time', timeKey);
+      slot.ondragover = function(e) { e.preventDefault(); this.classList.add('drag-over'); };
+      slot.ondragleave = function(e) { this.classList.remove('drag-over'); };
+      slot.ondrop = function(e) {
+        e.preventDefault();
+        this.classList.remove('drag-over');
+        var tId = e.dataTransfer.getData('text/task-id');
+        if (tId) {
+          var tTime = this.getAttribute('data-time');
+          scheduleTask(tId, tTime);
+        }
+      };
+
+      // Render scheduled tasks in this slot
+      if (byTime[timeKey]) {
+        for (var si = 0; si < byTime[timeKey].length; si++) {
+          slot.appendChild(createTimeCapsule(byTime[timeKey][si]));
+        }
+      }
+
+      row.appendChild(ruler);
+      row.appendChild(slot);
+      grid.appendChild(row);
+    }
+  }
+
+  // Render unscheduled tasks
+  var unscheduled = todayTasks.filter(function(t) { return !t.scheduledTime; });
+  unschedDiv.innerHTML = '';
+  if (unscheduled.length === 0) {
+    unschedDiv.innerHTML = '<span class="tp-empty-hint">所有任务已安排 ✅</span>';
+  } else {
+    for (var ui = 0; ui < unscheduled.length; ui++) {
+      unschedDiv.appendChild(createTimeCapsule(unscheduled[ui]));
+    }
+  }
+}
+
+function createTimeCapsule(task) {
+  var cap = document.createElement('span');
+  cap.className = 'tp-capsule ' + task.quadrant + '-capsule';
+  cap.draggable = true;
+  cap.setAttribute('data-task-id', task.id);
+  cap.title = task.customerName + ' | ' + (task.content ? task.content.what : '') + (task.scheduledTime ? ' [已安排 ' + task.scheduledTime.replace('.5',':30').replace('.',':00') + ']' : '');
+  cap.ondragstart = function(e) {
+    e.dataTransfer.setData('text/task-id', task.id);
+    e.dataTransfer.effectAllowed = 'move';
+    this.classList.add('dragging');
+  };
+  cap.ondragend = function(e) {
+    this.classList.remove('dragging');
+  };
+  cap.textContent = (task.content ? task.content.what : task.customerName);
+  cap.style.padding = '2px 8px';
+  cap.style.maxWidth = '280px';
+  return cap;
+}
+
+function scheduleTask(taskId, timeKey) {
+  for (var i = 0; i < appData.tasks.length; i++) {
+    if (appData.tasks[i].id === taskId) {
+      // Toggle: if same time, unschedule
+      if (appData.tasks[i].scheduledTime === timeKey) {
+        appData.tasks[i].scheduledTime = '';
+      } else {
+        appData.tasks[i].scheduledTime = timeKey;
+      }
+      saveData(appData);
+      renderTimePlanner();
+      return;
     }
   }
 }
