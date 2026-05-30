@@ -186,27 +186,26 @@ body {
 /* ========== 任务卡片 ========== */
 .task-card {
   background: var(--bg-muted); border: 1.5px solid var(--border-light);
-  border-radius: var(--radius-sm); padding: 11px 13px; margin-bottom: 9px;
-  cursor: pointer; transition: all 0.2s; font-size: 0.83rem; position: relative;
+  border-radius: var(--radius-sm); padding: 5px 10px; margin-bottom: 6px;
+  cursor: pointer; transition: all 0.2s; font-size: 0.78rem; position: relative;
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;
+  overflow: hidden;
 }
-.task-card:hover { box-shadow: var(--shadow); border-color: var(--morandi-green-l); background: #fff; transform: translateX(2px); }
-.task-card .task-customer { font-weight: 700; font-size: 0.88rem; color: var(--text-primary); margin-bottom: 2px; }
-.task-card .task-what { font-size: 0.81rem; color: var(--text-secondary); margin: 3px 0; line-height: 1.5; }
-.task-card .task-deadline { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.task-card .task-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.task-card:hover { box-shadow: var(--shadow); border-color: var(--morandi-green-l); background: #fff; }
+.task-card .task-customer { font-weight: 700; font-size: 0.78rem; color: var(--text-primary); white-space: nowrap; flex-shrink: 0; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+.task-card .task-what { font-size: 0.74rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.task-card .task-deadline { font-size: 0.65rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+.task-card .task-tags { display: flex; gap: 3px; flex-shrink: 0; }
+.task-card .task-tags .tag { margin: 0; }
 .tag {
   font-size: 0.63rem; padding: 2px 8px; border-radius: 50px; font-weight: 600;
   background: var(--morandi-green-p); color: var(--success-deep); border: 1px solid var(--morandi-green-l);
 }
 .tag-overdue { background: var(--morandi-pink-p); color: var(--danger-deep); border-color: var(--morandi-pink-l); }
 .task-card.task-completed { opacity: 0.45; }
-.task-card.task-completed::after {
-  content: "✔ 已完成"; position: absolute; top: 7px; right: 10px;
-  font-size: 0.63rem; color: var(--success-deep); font-weight: 700;
-  background: var(--morandi-green-p); padding: 2px 8px; border-radius: 50px;
-}
-.task-actions-row { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
-.task-actions-row .btn { font-size: 0.7rem; padding: 3px 10px; }
+.task-card.task-completed .task-customer { text-decoration: line-through; }
+.task-actions-row { display: flex; gap: 3px; flex-shrink: 0; }
+.task-actions-row .btn { font-size: 0.62rem; padding: 2px 6px; }
 
 /* ========== 折叠区 ========== */
 .collapse-header {
@@ -222,12 +221,14 @@ body {
 
 /* ========== 待办事项 ========== */
 .todo-container {
-  display: flex; flex-direction: column; gap: 18px;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px;
 }
 .todo-section {
   background: var(--bg-card); border-radius: var(--radius);
   overflow: hidden; box-shadow: var(--shadow);
   border: 1.5px solid var(--border-light);
+  display: flex; flex-direction: column;
+  min-height: 260px;
 }
 .todo-section-header {
   padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
@@ -237,7 +238,10 @@ body {
 .todo-section.t2 .todo-section-header { background: linear-gradient(135deg, var(--morandi-blue-p), #F5FAFF); color: #5A7A8A; border-bottom-color: var(--morandi-blue); }
 .todo-section.t3 .todo-section-header { background: linear-gradient(135deg, var(--morandi-earth-p), #FFF8F0); color: #8A7060; border-bottom-color: var(--morandi-earth); }
 .todo-section.t4 .todo-section-header { background: linear-gradient(135deg, var(--morandi-purple-p), #FAF5FF); color: #6A5A7A; border-bottom-color: var(--morandi-purple); }
-.todo-section-body { padding: 10px 14px; }
+.todo-section-body { padding: 10px 14px; flex: 1; overflow-y: auto; max-height: 400px; }
+.todo-section-body::-webkit-scrollbar { width: 4px; }
+.todo-section-body::-webkit-scrollbar-thumb { background: var(--morandi-green-l); border-radius: 10px; }
+.todo-section-body::-webkit-scrollbar-track { background: transparent; }
 .todo-section-body .task-card { background: var(--bg); }
 
 /* ========== 日历 ========== */
@@ -405,6 +409,15 @@ body {
 .tag-option.selected { background: var(--morandi-green); color: #fff; border-color: var(--morandi-green); box-shadow: 0 2px 6px rgba(112,176,112,0.30); }
 .modal-actions { display: flex; gap: 9px; justify-content: flex-end; margin-top: 20px; }
 
+/* ========== 重复任务 ========== */
+.repeat-toggle { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.repeat-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--morandi-green); cursor: pointer; }
+.repeat-toggle label { font-size: 0.83rem; color: var(--text-secondary); cursor: pointer; font-weight: 600; }
+.repeat-range { display: none; margin-top: 10px; }
+.repeat-range.show { display: flex; gap: 10px; align-items: center; }
+.repeat-range input[type="date"] { padding: 7px 10px; border: 1.5px solid var(--border); border-radius: var(--radius-xs); font-size: 0.83rem; background: var(--bg-card); color: var(--text-primary); flex: 1; }
+.repeat-range span { color: var(--text-muted); font-size: 0.8rem; flex-shrink: 0; }
+
 /* ========== 视图切换 ========== */
 .view { display: none; }
 .view.active { display: block; animation: fadeIn 0.25s ease; }
@@ -446,6 +459,7 @@ body {
 /* ========== 响应式 ========== */
 @media (max-width: 1024px) {
   .quadrant-grid { grid-template-columns: 1fr; }
+  .todo-container { grid-template-columns: 1fr; grid-template-rows: auto; }
   .stats-grid { grid-template-columns: repeat(2, 1fr); }
   .form-row, .form-row-3 { grid-template-columns: 1fr; }
 }
@@ -518,7 +532,8 @@ body {
   display: flex; gap: 16px; align-items: flex-start;
 }
 .time-planner {
-  width: 340px; min-width: 340px; background: var(--bg-card);
+  width: 227px; min-width: 227px; background: var(--bg-card);
+  margin-left: -12px;
   border-radius: var(--radius); box-shadow: var(--shadow);
   overflow-y: auto; max-height: calc(100vh - 180px);
   position: relative; border: 1.5px solid var(--border-light);
@@ -544,12 +559,12 @@ body {
 }
 .tp-row.whole-hour { border-bottom: 2px solid var(--border); }
 .tp-ruler {
-  width: 56px; min-width: 56px; text-align: right; padding-right: 8px;
-  font-size: 0.68rem; color: var(--text-muted); font-weight: 500;
+  width: 36px; min-width: 36px; text-align: right; padding-right: 4px;
+  font-size: 0.6rem; color: var(--text-muted); font-weight: 500;
   line-height: 30px; user-select: none;
 }
 .tp-row.whole-hour .tp-ruler {
-  color: var(--text-primary); font-weight: 700; font-size: 0.72rem;
+  color: var(--text-primary); font-weight: 700; font-size: 0.64rem;
 }
 .tp-slot {
   flex: 1; height: 100%; position: relative;
@@ -564,12 +579,12 @@ body {
   pointer-events: none; z-index: 1;
 }
 .tp-capsule {
-  display: inline-flex; align-items: center; gap: 3px;
-  padding: 3px 9px; border-radius: 50px; font-size: 0.72rem;
-  font-weight: 600; cursor: grab; margin: 2px 3px;
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 6px; border-radius: 50px; font-size: 0.62rem;
+  font-weight: 600; cursor: grab; margin: 2px 2px;
   border: 1.5px solid transparent;
   transition: transform 0.12s, box-shadow 0.12s;
-  max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   user-select: none; -webkit-user-select: none;
 }
 .tp-capsule:active { cursor: grabbing; }
@@ -731,6 +746,17 @@ body {
         <div class="form-group">
           <label>创建日期时间</label>
           <input type="datetime-local" id="createdAt">
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="repeat-toggle">
+          <input type="checkbox" id="repeatTask" onchange="toggleRepeat()">
+          <label for="repeatTask">🔄 多日重复（每天同一时间）</label>
+        </div>
+        <div class="repeat-range" id="repeatRange">
+          <input type="date" id="repeatStart" title="开始日期">
+          <span>至</span>
+          <input type="date" id="repeatEnd" title="结束日期">
         </div>
       </div>
       <div class="form-group">
@@ -1045,11 +1071,27 @@ function openTaskModal(taskData) {
       }
     }
   }
+  // Reset repeat toggle
+  document.getElementById('repeatTask').checked = false;
+  document.getElementById('repeatStart').value = '';
+  document.getElementById('repeatEnd').value = '';
+  document.getElementById('repeatRange').classList.remove('show');
+  // When editing, hide repeat option entirely
+  document.getElementById('repeatTask').parentElement.parentElement.style.display = taskData ? 'none' : '';
   document.getElementById('taskModal').classList.add('open');
 }
 
 function closeTaskModal() {
   document.getElementById('taskModal').classList.remove('open');
+}
+
+function toggleRepeat() {
+  var range = document.getElementById('repeatRange');
+  if (document.getElementById('repeatTask').checked) {
+    range.classList.add('show');
+  } else {
+    range.classList.remove('show');
+  }
 }
 
 function toggleTag(el) {
@@ -1080,32 +1122,60 @@ function saveTask() {
       if (appData.tasks[i2].id === editingTaskId) { schedTime = appData.tasks[i2].scheduledTime || ''; break; }
     }
   }
-  var taskObj = {
-    id: editingTaskId || generateId(),
-    customerName: customerName,
-    deadline: deadline,
-    createdAt: createdAt,
-    completedAt: completedAt || '',
-    quadrant: quadrant,
-    content: {
-      who: document.getElementById('w5_who').value.trim(),
-      what: what,
-      where: document.getElementById('w5_where').value.trim(),
-      when: document.getElementById('w5_when').value.trim(),
-      why: document.getElementById('w5_why').value.trim()
-    },
-    tags: selectedTags.slice(),
-    scheduledTime: schedTime,
-    completed: !!completedAt
-  };
+
+  function buildTaskObj(id, dl, sched) {
+    return {
+      id: id,
+      customerName: customerName,
+      deadline: dl,
+      createdAt: createdAt,
+      completedAt: completedAt || '',
+      quadrant: quadrant,
+      content: {
+        who: document.getElementById('w5_who').value.trim(),
+        what: what,
+        where: document.getElementById('w5_where').value.trim(),
+        when: document.getElementById('w5_when').value.trim(),
+        why: document.getElementById('w5_why').value.trim()
+      },
+      tags: selectedTags.slice(),
+      scheduledTime: sched || '',
+      completed: !!completedAt
+    };
+  }
+
   if (editingTaskId) {
-    for (var i = 0; i < appData.tasks.length; i++) {
-      if (appData.tasks[i].id === editingTaskId) { appData.tasks[i] = taskObj; break; }
+    // Editing: just update the one task
+    var taskObj = buildTaskObj(editingTaskId, deadline, schedTime);
+    for (var j = 0; j < appData.tasks.length; j++) {
+      if (appData.tasks[j].id === editingTaskId) { appData.tasks[j] = taskObj; break; }
     }
     showToast('任务已更新');
   } else {
-    appData.tasks.push(taskObj);
-    showToast('任务已创建');
+    // New task: check for multi-day repeat
+    var isRepeat = document.getElementById('repeatTask').checked;
+    if (isRepeat) {
+      var startDate = document.getElementById('repeatStart').value;
+      var endDate = document.getElementById('repeatEnd').value;
+      if (!startDate || !endDate) { showToast('请选择重复日期范围'); return; }
+      if (startDate > endDate) { showToast('开始日期不能晚于结束日期'); return; }
+      // Extract time portion from deadline (HH:MM)
+      var timePart = deadline.substring(11); // "HH:MM"
+      var cur = new Date(startDate + 'T00:00:00');
+      var end = new Date(endDate + 'T00:00:00');
+      var count = 0;
+      while (cur <= end) {
+        var dateStr = cur.toISOString().substring(0, 10); // YYYY-MM-DD
+        var dl = dateStr + 'T' + timePart;
+        appData.tasks.push(buildTaskObj(generateId(), dl, ''));
+        cur.setDate(cur.getDate() + 1);
+        count++;
+      }
+      showToast('已创建 ' + count + ' 个任务（' + startDate + ' ~ ' + endDate + '）');
+    } else {
+      appData.tasks.push(buildTaskObj(generateId(), deadline, ''));
+      showToast('任务已创建');
+    }
   }
   saveData(appData);
   closeTaskModal();
@@ -1352,21 +1422,21 @@ function createTaskCard(task, isDone) {
   }
 
   var deadlineStr = formatDate(task.deadline);
-  var overdueFlag = (!isDone && isOverdue(task.deadline)) ? ' ⚠️ 已逾期' : '';
-  var completedStr = task.completedAt ? '｜完成: ' + formatDate(task.completedAt) : '';
+  // Extract just month-day for compact display
+  var shortDeadline = task.deadline ? task.deadline.substring(5) : '';
+  var overdueFlag = (!isDone && isOverdue(task.deadline)) ? ' ⚠️' : '';
 
   div.innerHTML =
-    '<div class="task-customer">' + escapeHtml(task.customerName) + '</div>' +
-    '<div class="task-what">' + escapeHtml(task.content ? (task.content.what || '') : '') + '</div>' +
-    '<div class="task-deadline">⏰ ' + deadlineStr + overdueFlag + ' ' + completedStr + '</div>' +
-    (tagsHtml ? '<div class="task-tags">' + tagsHtml + '</div>' : '') +
-    '<div class="task-actions-row">' +
+    '<span class="task-customer">' + escapeHtml(task.customerName) + '</span>' +
+    '<span class="task-what">' + escapeHtml(task.content ? (task.content.what || '') : '') + '</span>' +
+    (tagsHtml ? '<span class="task-tags">' + tagsHtml + '</span>' : '') +
+    '<span class="task-deadline">' + shortDeadline + overdueFlag + '</span>' +
+    '<span class="task-actions-row">' +
       (isDone ?
-        '<button class="btn btn-xs" onclick="event.stopPropagation();toggleCompleteTask(\'' + task.id + '\')">↩ 重新打开</button>' :
-        '<button class="btn btn-xs btn-primary" onclick="event.stopPropagation();toggleCompleteTask(\'' + task.id + '\')">✔ 完成</button>') +
-      '<button class="btn btn-xs" onclick="event.stopPropagation();editTask(\'' + task.id + '\')">✏ 编辑</button>' +
-      '<button class="btn btn-xs" style="color:var(--danger-deep);border-color:var(--morandi-pink-l);" onclick="event.stopPropagation();deleteTask(\'' + task.id + '\')">🗑 删除</button>' +
-    '</div>';
+        '<button class="btn btn-xs" onclick="event.stopPropagation();toggleCompleteTask(\'' + task.id + '\')">↩</button>' :
+        '<button class="btn btn-xs btn-primary" onclick="event.stopPropagation();toggleCompleteTask(\'' + task.id + '\')">✔</button>') +
+      '<button class="btn btn-xs" onclick="event.stopPropagation();editTask(\'' + task.id + '\')">✏</button>' +
+    '</span>';
   div.onclick = (function(tid) { return function() { editTask(tid); }; })(task.id);
   return div;
 }
