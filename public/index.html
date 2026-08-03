@@ -813,9 +813,9 @@ var LOGIN_USER = 'W32949';
 var LOGIN_PASS = '20221101';
 var IS_LOGGED_IN = false;
 
-// Check if already logged in (sessionStorage survives page refresh)
+// Check if already logged in (localStorage survives reboot)
 (function checkLogin() {
-  if (sessionStorage.getItem('w32949_logged_in') === 'true') {
+  if (localStorage.getItem('w32949_logged_in') === 'true') {
     showApp();
   }
 })();
@@ -834,7 +834,7 @@ function doLogin() {
     return;
   }
   // Success
-  sessionStorage.setItem('w32949_logged_in', 'true');
+  localStorage.setItem('w32949_logged_in', 'true');
   showApp();
 }
 
